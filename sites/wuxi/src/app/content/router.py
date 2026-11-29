@@ -1261,6 +1261,12 @@ async def crud_save(request: Request, resource: str, payload: dict, db: Session 
     cache.clear()
     log_op(db, username, resource, action, str(item_id or row.get("id")), str(payload)[:500],
            client_ip(request))
+    if resource == "content" and str(payload.get("status") or row.get("status") or "") == "publish":
+        try:
+            from app.baidu_push import push_async
+            push_async(request.app, content_ids=[int(row["id"])])
+        except Exception:
+            pass
     return ok(row, "保存成功")
 
 
@@ -1612,6 +1618,16 @@ PLUGIN_CATALOG = [
             {"key": "api_key", "label": "API Key", "type": "password"},
         ],
     },
+    {
+        "key": "baidu_push", "name": "百度链接提交", "version": "1.0.0", "author": "企业管理系统",
+        "desc": "接入百度搜索资源平台 API 推送。配置 site 与准入密钥 token 后，内容发布时自动异步提交链接；启用插件时及插件页面「全量提交」会推送全站链接。",
+        "category": "搜索引擎", "price": "免费", "icon": "bi-send-check-fill", "color": "#2932e1",
+        "downloads": 12860, "type": "seo",
+        "fields": [
+            {"key": "site", "label": "站点(site)", "type": "text", "placeholder": "如 www.example.com"},
+            {"key": "token", "label": "准入密钥(token)", "type": "password", "placeholder": "搜索资源平台推送 token"},
+        ],
+    },
 ]
 
 PLUGIN_STATES = {"none": "未安装", "installed": "已安装", "enabled": "已启用"}
@@ -1632,7 +1648,7 @@ async def plugin_list(db: Session = Depends(get_db), username: str = Depends(cur
 
 
 @router.post("/plugins/action")
-async def plugin_action(payload: dict, db: Session = Depends(get_db), username: str = Depends(current_admin)):
+async def plugin_action(request: Request, payload: dict, db: Session = Depends(get_db), username: str = Depends(current_admin)):
     key = payload.get("key", "")
     action = payload.get("action", "")
     plugin = next((p for p in PLUGIN_CATALOG if p["key"] == key), None)
@@ -1668,6 +1684,12 @@ async def plugin_action(payload: dict, db: Session = Depends(get_db), username: 
         row.value = new
     db.commit()
     log_op(db, username, "plugin", action, key, f"{plugin['name']} {msg}", "")
+    if key == "baidu_push" and new == "enabled":
+        try:
+            from app.baidu_push import push_async
+            push_async(request.app, full=True)
+        except Exception:
+            pass
     return ok({"state": new, "state_text": PLUGIN_STATES[new]}, msg)
 
 
@@ -1699,6 +1721,17 @@ async def plugin_config_post(payload: dict, db: Session = Depends(get_db), usern
         row.value = val
     db.commit()
     return ok(None, "配置已保存")
+
+
+@router.post("/plugins/baidu-push/submit-all")
+async def baidu_push_submit_all(request: Request, db: Session = Depends(get_db), username: str = Depends(current_admin)):
+    """百度链接提交：全量推送所有内容模型链接（后台按钮手动触发）。"""
+    from app.baidu_push import submit_all
+
+    result = submit_all(db)
+    log_op(db, username, "plugin", "submit_all", "baidu_push",
+           json.dumps(result, ensure_ascii=False)[:500], client_ip(request))
+    return ok(result, result.get("msg", "提交完成"))
 
 
 # ---------------- AI 插件（服务商 / 连通性测试 / 生成 / 发布） ----------------
@@ -1929,6 +1962,12 @@ async def ai_publish(request: Request, payload: dict, db: Session = Depends(get_
     db.commit()
     log_op(db, username, "content", "ai_publish", row.id,
            f"AI 生成{'定时' if publish_type == 'scheduled' else ''}发布：{title}", model_key)
+    if row.status == "publish":
+        try:
+            from app.baidu_push import push_async
+            push_async(request.app, content_ids=[int(row.id)])
+        except Exception:
+            pass
     return ok({"id": row.id, "status": row.status}, "定时发布已排期" if publish_type == "scheduled" else "发布成功")
 
 

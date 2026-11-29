@@ -396,9 +396,15 @@ def create_app(cfg: Settings | None = None, auto_seed: bool = True) -> FastAPI:
                 try:
                     session = app.state.db.session()
                     try:
-                        publish_due(session)
+                        published = publish_due(session)
                     finally:
                         session.close()
+                    if published:
+                        try:
+                            from app.baidu_push import push_async
+                            push_async(app, content_ids=published)
+                        except Exception:
+                            pass
                 except Exception:
                     pass
                 await asyncio.sleep(60)
@@ -578,6 +584,19 @@ def create_app(cfg: Settings | None = None, auto_seed: bool = True) -> FastAPI:
             "response_time_ms": round((time.perf_counter() - t0) * 1000, 2),
             "perf": request.app.state.perf.snapshot(),
         }
+
+    @app.get("/robots.txt", include_in_schema=False)
+    async def robots(request: Request):
+        scheme = request.headers.get("x-forwarded-proto", request.url.scheme or "http").split(",")[0].strip()
+        host = request.headers.get("host", f"127.0.0.1:{cfg.port}")
+        body = (
+            "User-agent: *\n"
+            "Allow: /\n"
+            "Disallow: /admin/\n"
+            "Disallow: /api/\n"
+            f"Sitemap: {scheme}://{host}/sitemap.xml\n"
+        )
+        return Response(body, media_type="text/plain; charset=utf-8")
 
     @app.get("/favicon.ico", include_in_schema=False)
     async def favicon():

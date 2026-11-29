@@ -456,6 +456,14 @@ def _render_page(request: Request, template: str, slug: str = "", item_id: int =
             from fastapi.responses import Response
             return Response(f"主题缺少模板: {template}", status_code=500)
         html = tpl.render(**ctx)
+        # 后台「基础设置」顶部代码 / 底部代码原样注入（站点验证 meta、统计脚本等）
+        _codes = ctx.get("settings") or {}
+        _top_code = str(_codes.get("top_code") or "")
+        _bottom_code = str(_codes.get("stat_code") or "")
+        if _top_code:
+            html = html.replace("</head>", _top_code + "\n</head>", 1)
+        if _bottom_code:
+            html = html.replace("</body>", _bottom_code + "\n</body>", 1)
         # 注入前台动态数据渲染脚本（浏览量/评论数走接口，不影响页面缓存）
         html = html.replace("</body>", "<script>\n(function(){\n  var nodes=document.querySelectorAll('[data-view-count]');\n  if(!nodes.length) return;\n  var id=nodes[0].getAttribute('data-view-count');\n  var url='/api/stats/'+encodeURIComponent(id);\n  fetch(url,{credentials:'same-origin'}).then(function(r){return r.json();}).then(function(d){\n    nodes.forEach(function(n){ n.textContent=(d&&d.view_count)||0; });\n    document.querySelectorAll('[data-comment-count]').forEach(function(n){ n.textContent=(d&&d.comment_count)||0; });\n  }).catch(function(){});\n})();\n</script>" + "</body>")
         if use_page_cache:

@@ -360,7 +360,7 @@
     const r=await api('/api/admin/settings'); const s=r.data||{};
     // 一行一个表单项
     const text=(k,l,ph)=>`<div class="col-12 setting-row"><label class="form-label">${l}</label><input class="form-control" name="${k}" value="${esc(s[k]??'')}" ${ph?`placeholder="${ph}"`:''}></div>`;
-    const area=(k,l,rows)=>`<div class="col-12 setting-row"><label class="form-label">${l}</label><textarea class="form-control" name="${k}" rows="${rows||3}">${esc(s[k]??'')}</textarea></div>`;
+    const area=(k,l,rows,ph)=>`<div class="col-12 setting-row"><label class="form-label">${l}</label><textarea class="form-control" name="${k}" rows="${rows||3}" ${ph?`placeholder="${esc(ph)}"`:''}>${esc(s[k]??'')}</textarea></div>`;
     el.innerHTML=`<div class="page-head"><div><h4>基础设置</h4><div class="sub">站点信息、联系方式、备案信息与 SEO 配置</div></div></div>
       <div class="card-box"><form id="setting-form"><div class="row g-3 setting-grid">
         <div class="col-12 setting-row"><label class="form-label">站点Logo</label><div id="site-logo-slot"></div><input type="hidden" name="site_logo" id="fld-site_logo" value="${esc(s['site_logo']??'')}"></div>
@@ -383,7 +383,8 @@
         ${text('icp_no','ICP备案号')}
         ${text('police_no','公网安备案号')}
         ${text('site_copyright','版权信息')}
-        ${area('stat_code','统计代码','如百度统计 / Google Analytics 脚本',4)}
+        ${area('top_code','顶部代码',3,'如百度站点验证 meta 标签，原样输出到页面 head 区域')}
+        ${area('stat_code','底部代码',4,'如百度统计 / Google Analytics 脚本，原样输出到页面 body 结尾')}
       </div><div class="mt-4"><button class="btn btn-solid theme-primary btn-loading" type="submit" id="setting-save"><i class="bi bi-check-lg"></i> 保存设置</button></div></form></div>`;
     // 需求：网站关键词/网站描述移入「SEO配置」页；本页上传关闭拖拽，仅保留上传按钮
     const singleUpload=(slot,opts)=>UploadUI.mount(document.getElementById(slot),{...opts});
@@ -629,9 +630,11 @@
     const statusBadge=(p)=>p.enabled?'<span class="badge bg-success">已启用</span>':
       p.state==='installed'?'<span class="badge-soft">已安装</span>':'<span class="badge bg-secondary">未安装</span>';
     /* 需求：操作按钮统一图标化（title 提示说明用途） */
+    const pushAllBtn=(p)=>p.enabled&&p.key==='baidu_push'
+      ? `<button class="btn btn-sm btn-soft-primary" data-push-all="1" title="全量提交所有 URL 到百度"><i class="bi bi-send-check"></i></button>` : '';
     const actionBtns=(p)=>p.enabled
       ? `<button class="btn btn-sm btn-subtle theme-secondary" data-act="disable" data-key="${p.key}" title="停用插件"><i class="bi bi-pause-circle"></i></button>
-         <button class="btn btn-sm btn-soft-primary" data-cfg="${p.key}" title="插件配置"><i class="bi bi-sliders"></i></button>`
+         <button class="btn btn-sm btn-soft-primary" data-cfg="${p.key}" title="插件配置"><i class="bi bi-sliders"></i></button>${pushAllBtn(p)}`
       : p.state==='installed'
       ? `<button class="btn btn-sm btn-solid theme-primary" data-act="enable" data-key="${p.key}" title="启用插件"><i class="bi bi-play-circle"></i></button>
          <button class="btn btn-sm btn-soft-primary" data-cfg="${p.key}" title="插件配置"><i class="bi bi-sliders"></i></button>
@@ -668,6 +671,16 @@
       if(r.code===0) renderPlugins(el);
     });
     body.querySelectorAll('[data-cfg]').forEach(b=>b.onclick=()=>pluginConfigModal(b.dataset.cfg, el));
+    body.querySelectorAll('[data-push-all]').forEach(b=>b.onclick=async()=>{
+      const okd=await C.confirm({type:'question',title:'全量提交',
+        text:'将把所有已发布内容的链接提交给百度搜索资源平台，确定继续吗？',okText:'确认提交'});
+      if(!okd) return;
+      btnLoading(b,true);
+      const r=await post('/api/admin/plugins/baidu-push/submit-all',{});
+      btnLoading(b,false);
+      toast(r.msg,r.code===0&&r.data&&r.data.ok?'success':'error');
+      if(r.code===0&&r.data&&r.data.errors&&r.data.errors.length) console.warn('百度链接提交:',r.data.errors);
+    });
   }
 
   async function pluginConfigModal(key, el){

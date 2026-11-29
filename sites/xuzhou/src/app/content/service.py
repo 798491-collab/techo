@@ -336,18 +336,19 @@ def _fill(model, data: dict):
     return {k: v for k, v in data.items() if k in allowed and k not in RESERVED}
 
 
-def publish_due(db: Session) -> int:
-    """将到期（publish_at <= 当前时间）的 scheduled 内容发布。返回发布条数。供后台定时任务与启动时调用。"""
+def publish_due(db: Session) -> list:
+    """将到期（publish_at <= 当前时间）的 scheduled 内容发布。返回发布的内容 ID 列表。供后台定时任务与启动时调用。"""
     now = datetime.now()
     rows = db.scalars(select(Content).where(
         Content.status == "scheduled", Content.deleted_at.is_(None),
         Content.publish_at.isnot(None), Content.publish_at <= now,
     )).all()
+    ids = [int(r.id) for r in rows]
     for r in rows:
         r.status = "publish"
     if rows:
         db.commit()
-    return len(rows)
+    return ids
 
 
 def render_save_dir(template: str, file_type: str) -> str:

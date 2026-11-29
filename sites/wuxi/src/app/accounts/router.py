@@ -39,6 +39,7 @@ PATH_RULES = {
     "/api/admin/plugins": ["dev-plugin"],
     "/api/admin/plugins/action": ["dev-plugin"],
     "/api/admin/plugins/config": ["dev-plugin"],
+    "/api/admin/plugins/baidu-push/submit-all": ["dev-plugin"],
     "/api/admin/themes": ["dev-theme"],
     "/api/admin/themes/active": ["dev-theme"],
     "/api/admin/openapi/list": ["dev-openapi"],
