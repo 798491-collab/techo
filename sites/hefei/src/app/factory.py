@@ -597,7 +597,8 @@ def create_app(cfg: Settings | None = None, auto_seed: bool = True) -> FastAPI:
             "Disallow: /api/\n"
             f"Sitemap: {scheme}://{host}/sitemap.xml\n"
         )
-        return Response(body, media_type="text/plain; charset=utf-8")
+        return Response(body, media_type="text/plain; charset=utf-8",
+                        headers={"Cache-Control": "no-cache"})
 
     @app.get("/favicon.ico", include_in_schema=False)
     async def favicon():

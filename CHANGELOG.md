@@ -12,7 +12,7 @@
 
 ### SEO / 站点验证
 - **基础设置新增「顶部代码」**：原「统计代码」改名为「底部代码」（保留 `stat_code` 键兼容存量数据）；顶部代码输出到页面 `</head>` 前，底部代码输出到 `</body>` 前，一处注入覆盖全部六套主题。五站数据库已分别写入百度站点验证 meta（杭州 `codeva-FlBlKRQAVK`、徐州 `codeva-xjvaZK2dnn`、合肥 `codeva-SzsUt3VHlO`、无锡 `codeva-q3HFhyPfPZ`、南京 `codeva-saJzCUqwaN`）。
-- **新增 robots.txt**：允许全站抓取，屏蔽 `/admin/`、`/api/`，并声明 `Sitemap: https://<域名>/sitemap.xml`（固定 HTTPS，避免反代协议头导致 http 链接）。
+- **新增 robots.txt**：允许全站抓取，屏蔽 `/admin/`、`/api/`，并声明 `Sitemap: https://<域名>/sitemap.xml`（固定 HTTPS，避免反代协议头导致 http 链接；响应带 `Cache-Control: no-cache`，防止 CDN 缓存旧版）。
 
 ### 插件中心
 - **新增「百度链接提交」插件**：可配置 `site` 与 `token`，调用 `http://data.zz.baidu.com/urls` 普通收录推送接口；内容新增/编辑发布、AI 立即发布、定时发布到期后均通过后台守护线程**异步**提交 URL，不阻塞发布请求；插件启用或保存配置后自动全量提交一次，插件页面增加「全量提交」按钮（每批 1000 条，汇总返回 success/remain/异常批次）。`ba441e8`
