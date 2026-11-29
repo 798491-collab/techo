@@ -1707,7 +1707,7 @@ async def plugin_config_get(key: str, db: Session = Depends(get_db), username: s
 
 
 @router.post("/plugins/config")
-async def plugin_config_post(payload: dict, db: Session = Depends(get_db), username: str = Depends(current_admin)):
+async def plugin_config_post(request: Request, payload: dict, db: Session = Depends(get_db), username: str = Depends(current_admin)):
     key = payload.get("key", "")
     plugin = next((p for p in PLUGIN_CATALOG if p["key"] == key), None)
     if not plugin:
@@ -1720,6 +1720,12 @@ async def plugin_config_post(payload: dict, db: Session = Depends(get_db), usern
     else:
         row.value = val
     db.commit()
+    if key == "baidu_push" and _plugin_state(db, "baidu_push") == "enabled":
+        try:
+            from app.baidu_push import push_async
+            push_async(request.app, full=True)
+        except Exception:
+            pass
     return ok(None, "配置已保存")
 
 

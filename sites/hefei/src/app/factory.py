@@ -587,7 +587,8 @@ def create_app(cfg: Settings | None = None, auto_seed: bool = True) -> FastAPI:
 
     @app.get("/robots.txt", include_in_schema=False)
     async def robots(request: Request):
-        scheme = request.headers.get("x-forwarded-proto", request.url.scheme or "http").split(",")[0].strip()
+        # 生产站点统一 HTTPS：反代层 x-forwarded-proto 可能仍为 http，避免 robots 声明出 http sitemap
+        scheme = "https"
         host = request.headers.get("host", f"127.0.0.1:{cfg.port}")
         body = (
             "User-agent: *\n"
