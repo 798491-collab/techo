@@ -29,3 +29,5 @@ exceptiongroup==1.3.2
 annotated-doc==0.0.6
 annotated-types==0.8.0
 opentelemetry-api==1.45.2
+# ---- 时区数据（zoneinfo 兜底：容器无系统 zoneinfo 时保证东八区可用）----
+tzdata

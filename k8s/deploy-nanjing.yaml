@@ -36,6 +36,8 @@ spec:
           command: ["/usr/local/bin/python", "scripts/serve.py"]
           workingDir: /app
           env:
+            - name: TZ
+              value: "Asia/Shanghai"
             - name: PYTHONDONTWRITEBYTECODE
               value: "1"
             - name: PYTHONPATH

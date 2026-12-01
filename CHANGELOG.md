@@ -8,7 +8,24 @@
 
 ---
 
-## v2.5.3 — 2026-11-29（当前）
+## v2.6.0 — 2026-12-01（当前）
+
+### 全站时区统一 + 发布时间口径收口
+1. **时区根因修复（发布时间设为当天内容不显示）**：五站 Pod（python:3.10-slim）与 webhook
+   接收器均未设 TZ → 容器内 `datetime.now()` 为 UTC（比北京时间慢 8 小时），前台
+   `publish_at <= now()` 过滤导致当天发布的内容要 8 小时后才可见。
+   - deploy-*.yaml ×5 与 webhook.yaml 统一注入 `TZ=Asia/Shanghai`；
+   - 新增 `app/core/timeutil.py`（`local_now()`：zoneinfo 东八区，系统缺时区数据时由
+     requirements.txt 新增的 tzdata 包兜底），发布可见性过滤（前台列表过滤、详情 404 判断、
+     service.publish_due 定时发布、baidu_push 待推送过滤）与后台 publish_at 默认值全部改用
+     东八区，双保险不依赖镜像时区配置；
+   - Content.created_at/updated_at 默认值改用 local_now，新数据一律北京时间。
+2. **排序统一为发布时间倒序**：首页页脚产品列表原按 sort/id 排序，改为 置顶 + 发布时间倒序；
+   后台内容列表（v2.5 起）与前台首页/列表/搜索/相关内容此前已统一，本次复核确认。
+3. **展示时间统一为发布时间**：单页 page.html 与「关于我们」数据块原样透传 to_dict（真实
+   created_at），现改为 publish_at 优先、无发布时间回落创建时间，与列表/详情/搜索口径一致。
+
+## v2.5.3 — 2026-11-29
 
 ### SEO / 站点验证
 - **基础设置新增「顶部代码」**：原「统计代码」改名为「底部代码」（保留 `stat_code` 键兼容存量数据）；顶部代码输出到页面 `</head>` 前，底部代码输出到 `</body>` 前，一处注入覆盖全部六套主题。五站数据库已分别写入百度站点验证 meta（杭州 `codeva-FlBlKRQAVK`、徐州 `codeva-xjvaZK2dnn`、合肥 `codeva-SzsUt3VHlO`、无锡 `codeva-q3HFhyPfPZ`、南京 `codeva-saJzCUqwaN`）。

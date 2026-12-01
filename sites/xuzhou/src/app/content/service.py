@@ -13,6 +13,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.oplog import track_log
+from app.core.timeutil import local_now
 from app.core.database import (
     AdminUser, AdminRole, AdminPermission, Category, Content, ContentType, FormModel, Media, Message, OperationLog,
     Setting, Tag,
@@ -338,7 +339,7 @@ def _fill(model, data: dict):
 
 def publish_due(db: Session) -> list:
     """将到期（publish_at <= 当前时间）的 scheduled 内容发布。返回发布的内容 ID 列表。供后台定时任务与启动时调用。"""
-    now = datetime.now()
+    now = local_now()
     rows = db.scalars(select(Content).where(
         Content.status == "scheduled", Content.deleted_at.is_(None),
         Content.publish_at.isnot(None), Content.publish_at <= now,
@@ -359,7 +360,7 @@ def render_save_dir(template: str, file_type: str) -> str:
     import random
     import string
     import time
-    now = datetime.now()
+    now = local_now()
     rand6 = "".join(random.choice(string.digits) for _ in range(6))
     rand8 = "".join(random.choice(string.digits) for _ in range(8))
     mapping = {

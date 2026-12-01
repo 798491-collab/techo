@@ -15,6 +15,7 @@ from urllib.request import Request as _Request, urlopen as _urlopen
 from sqlalchemy import select
 
 from app.core.database import Category, Content, Setting
+from app.core.timeutil import local_now
 
 logger = logging.getLogger("pysite")
 
@@ -64,7 +65,7 @@ def _urls(db, site: str, content_ids=None):
             if valid_slug(c.slug or ""):
                 out.append(base + category_url(c.slug))
     for row in rows:
-        if row.publish_at and row.publish_at > datetime.now():
+        if row.publish_at and row.publish_at > local_now():
             continue
         cat = by_id.get(int(row.category_id or 0))
         if cat and valid_slug(cat.slug or ""):

@@ -31,6 +31,8 @@ spec:
           image: docker.io/library/python:3.10-slim   # 已缓存镜像，免构建
           command: ["python", "/opt/webhook/webhook-deploy.py"]
           env:
+            - name: TZ
+              value: "Asia/Shanghai"
             - name: WEBHOOK_TOKEN
               value: "<WEBHOOK_TOKEN>"   # 占位符：真实 token 只存服务器本地，不入 Git
           securityContext:

@@ -23,11 +23,14 @@ from sqlalchemy.orm import Session
 from app.core.settings import THEMES_MACROS, SiteConfig
 from app.core.database import Category, Content
 from app.content.service import jloads, to_dict
+from app.core.timeutil import local_now
 from app.media.thumb import oss
 
 def _pub_visible():
     # 需求（2026-11-24）：未到发布时间的内容前台不显示（publish_at 为空视为已发布）
-    return or_(Content.publish_at.is_(None), Content.publish_at <= datetime.now())
+    # 2026-12-01：datetime.now() 在容器（无 TZ）里是 UTC，比北京时间慢 8h，
+    # 发布时间设为当天会「还没到点」被过滤 → 统一改用东八区 local_now()
+    return or_(Content.publish_at.is_(None), Content.publish_at <= local_now())
 
 
 # ---- tel: 链接净化：联系方式输入框允许保存任意文本（“宋经理15669996204”）， ----
@@ -138,7 +141,7 @@ def base_context(request: Request, db: Session, cfg: SiteConfig, extra: dict | N
                   "category_name": name_of.get(int(c.category_id or 0), "")}
                  for c in db.scalars(select(Content).where(
                      Content.deleted_at.is_(None), Content.status == "publish", _pub_visible(), Content.model == "product"
-                 ).order_by(Content.is_top.desc(), Content.sort, Content.id.desc()).limit(8)).all()]
+                 ).order_by(Content.is_top.desc(), func.coalesce(Content.publish_at, Content.created_at).desc()).limit(8)).all()]
         return cats, nav, hot, prods
 
     # common2：键升级强制刷新页脚新闻/产品数据（模型过滤修复）
@@ -359,7 +362,13 @@ def _render_page(request: Request, template: str, slug: str = "", item_id: int =
                 row = db.scalar(select(Content).where(
                     Content.category_id == cat.id, Content.deleted_at.is_(None), Content.status == "publish", _pub_visible()
                 ).order_by(Content.id))
-                return to_dict(row) if row else {}
+                # 需求（2026-12-01）：页面显示时间统一为发布时间（publish_at 为空回落创建时间）
+                d = to_dict(row) if row else {}
+                if row is not None:
+                    _pd = row.publish_at or row.created_at
+                    if _pd:
+                        d["created_at"] = _pd.strftime("%Y-%m-%d %H:%M:%S")
+                return d
             extra["about_page"] = cache.remember("about_page", about_page, 300)
 
         if kind == "category" and (cat.model or "") != "page":
@@ -401,8 +410,14 @@ def _render_page(request: Request, template: str, slug: str = "", item_id: int =
             page_item = db.scalar(select(Content).where(
                 Content.category_id == cat.id, Content.deleted_at.is_(None), Content.status == "publish", _pub_visible()
             ).order_by(Content.id))
+            # 需求（2026-12-01）：单页显示时间统一为发布时间（publish_at 为空回落创建时间）
+            _page_d = to_dict(page_item) if page_item else {}
+            if page_item is not None:
+                _ppd = page_item.publish_at or page_item.created_at
+                if _ppd:
+                    _page_d["created_at"] = _ppd.strftime("%Y-%m-%d %H:%M:%S")
             extra.update({
-                "page_item": to_dict(page_item) if page_item else {},
+                "page_item": _page_d,
                 "body_html": (page_item.body or "") if page_item else "",
                 "category": to_dict(cat),
             })
@@ -410,7 +425,7 @@ def _render_page(request: Request, template: str, slug: str = "", item_id: int =
         if template == "detail.html":
             content = db.get(Content, item_id)
             if content is None or content.deleted_at is not None or content.status != "publish" \
-                    or (content.publish_at is not None and content.publish_at > datetime.now()):
+                    or (content.publish_at is not None and content.publish_at > local_now()):
                 from fastapi.responses import Response
                 return Response("页面不存在", status_code=404)
             cat = db.get(Category, content.category_id)

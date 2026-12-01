@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from datetime import datetime
 
+from app.core.timeutil import local_now
+
 from sqlalchemy import (
     Boolean, Column, DateTime, Integer, Numeric, String, Text,
     create_engine,
@@ -20,8 +22,8 @@ Base = declarative_base()
 
 
 class TimestampMixin:
-    created_at = Column(DateTime, default=datetime.now, nullable=False)
-    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now, nullable=False)
+    created_at = Column(DateTime, default=local_now, nullable=False)
+    updated_at = Column(DateTime, default=local_now, onupdate=local_now, nullable=False)
 
 
 class SoftDeleteMixin:
@@ -626,7 +628,7 @@ class Setting(Base):
     key = Column(String(128), unique=True, nullable=False, index=True)
     value = Column(Text, default="")
     group = Column(String(64), default="basic")
-    updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)
+    updated_at = Column(DateTime, default=local_now, onupdate=local_now)
 
 
 class Database:

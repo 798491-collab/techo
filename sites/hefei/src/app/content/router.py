@@ -21,6 +21,7 @@ from sqlalchemy.orm import Session
 
 from app.core.cache import FileCache
 from app.core.settings import ADMIN_DIR, SiteConfig
+from app.core.timeutil import local_now
 from app.core.database import (
     MODEL_REGISTRY, AdminPermission, AdminTask, AdminTaskLog, AdminUser, ApiConsumer, Category,
     Content, ContentType, Database, FormModel, FormRecord, Media, Message, OperationLog, Setting,
@@ -726,7 +727,7 @@ def build_config(resource: str, title: str = "", force_model: str | None = None,
                 elif n == "cover":
                     field["ratio"] = "16:9"  # 封面图上传区：推荐比例 16:9
                 elif n == "publish_at":
-                    field["value"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+                    field["value"] = local_now().strftime("%Y-%m-%d %H:%M:%S")
                 if fd.get("required"):
                     field["required"] = True
                 form.append(field)
@@ -1157,7 +1158,7 @@ async def crud_save(request: Request, resource: str, payload: dict, db: Session 
         if extra_store:
             payload["extra"] = json.dumps(extra_store, ensure_ascii=False)
         if not item_id or not payload.get("publish_at"):
-            payload["publish_at"] = datetime.now()
+            payload["publish_at"] = local_now()
         else:
             # 前端可能传字符串日期，转成 datetime 供 SQLAlchemy DateTime 使用
             pv = payload.get("publish_at")
@@ -1168,7 +1169,7 @@ async def crud_save(request: Request, resource: str, payload: dict, db: Session 
                         parsed = datetime.strptime(pv.strip(), fmt); break
                     except ValueError:
                         continue
-                payload["publish_at"] = parsed or datetime.now()
+                payload["publish_at"] = parsed or local_now()
         # 摘要从正文自动生成（去标签、截断 120 字）
         html = payload.get("body") or payload.get("main_content") or ""
         if isinstance(html, str) and html:
@@ -1957,7 +1958,7 @@ async def ai_publish(request: Request, payload: dict, db: Session = Depends(get_
         body=content, main_content=content,
         author=username, source="AI",
         status="publish" if publish_type == "now" else "scheduled",
-        publish_at=datetime.now() if publish_type == "now" else None,
+        publish_at=local_now() if publish_type == "now" else None,
     )
     if publish_type == "scheduled":
         try:
