@@ -393,6 +393,6 @@ body:not(.page-detail) [class*="-txt"] h3{
 .sg-f-col h4 a{display:inline-block;max-width:100%;vertical-align:bottom;}
 
 /* 置顶徽标（2026-12-01）：封面卡片右上角 / 行内 */
-.sg-item-cover,.sg-case-cover,.sg-news-cover{{position:relative}}
-.top-badge{{position:absolute;top:8px;right:8px;z-index:2;display:inline-block;font-size:11px;line-height:1;padding:4px 8px;border-radius:3px;background:#f5222d;color:#fff;font-weight:600;letter-spacing:1px}}
-.top-badge-inline{{display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle}}
+.sg-item-cover,.sg-case-cover,.sg-news-cover{position:relative}
+.top-badge{position:absolute;top:8px;right:8px;z-index:2;display:inline-block;font-size:11px;line-height:1;padding:4px 8px;border-radius:3px;background:#f5222d;color:#fff;font-weight:600;letter-spacing:1px}
+.top-badge-inline{display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle}
