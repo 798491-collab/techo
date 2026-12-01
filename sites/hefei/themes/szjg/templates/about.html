@@ -5,7 +5,7 @@
 <div class="jg-wrap jg-inner-layout">
   {{ sidebar(categories | selectattr('pid','equalto',0) | list, category.id) }}
   <article data-reveal class="jg-inner-body jg-detail">
-    <div class="jg-detail-body">{{ body_html | safe }}</div>
+    <div class="jg-detail-body">{{ body_html | rich_imgs(880) | safe }}</div>
 
   </article>
 </div>

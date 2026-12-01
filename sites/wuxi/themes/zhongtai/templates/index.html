@@ -70,7 +70,7 @@
     <div class="zt-case-grid">
       {% for t in case_items[:9] %}
       <a href="{{ url_content(t) }}" class="zt-case-card">
-        <div class="zt-case-cover"><img src="{{ oss(t.cover, 384, 210) or '/theme-assets/img/ph-case'~(loop.index0 % 3 + 1)~'.svg' }}" alt="{{ t.title }}" loading="lazy"></div>
+        <div class="zt-case-cover"><img src="{{ oss(t.cover, 384, 210) or '/theme-assets/img/ph-case'~(loop.index0 % 3 + 1)~'.svg' }}" alt="{{ t.title }}" loading="lazy">{% if t.is_top %}<span class="top-badge">置顶</span>{% endif %}</div>
         <div class="zt-case-body"><h3>{{ t.title | truncate(24) }}</h3><span>查看详情 <i class="bi bi-arrow-right"></i></span></div>
       </a>
       {% endfor %}
@@ -91,10 +91,10 @@
     <div class="zt-news-grid">
       {% for h in news_items[:6] %}
       <a href="{{ url_content(h) }}" class="zt-news-card">
-        <div class="zt-news-cover"><img src="{{ oss(h.cover, 386, 190) or '/theme-assets/img/ph-news'~(loop.index0 % 2 + 1)~'.svg' }}" alt="{{ h.title }}" loading="lazy"></div>
+        <div class="zt-news-cover"><img src="{{ oss(h.cover, 386, 190) or '/theme-assets/img/ph-news'~(loop.index0 % 2 + 1)~'.svg' }}" alt="{{ h.title }}" loading="lazy">{% if h.is_top %}<span class="top-badge">置顶</span>{% endif %}</div>
         <div class="zt-news-body">
           <time>{{ h.created_at }}</time>
-          <h3>{{ h.title | truncate(26) }}{% if h.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
+          <h3>{{ h.title | truncate(26) }}</h3>
           {% if h.summary %}<p>{{ h.summary | truncate(44) }}</p>{% endif %}
         </div>
       </a>

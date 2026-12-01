@@ -79,7 +79,7 @@
     <div class="vc-case-grid">
       {% for t in case_items[:9] %}
       <a href="{{ url_content(t) }}" class="vc-case-card">
-        <div class="vc-case-cover"><img src="{{ oss(t.cover, 384, 200) or '/theme-assets/img/ph-case'~(loop.index0 % 3 + 1)~'.svg' }}" alt="{{ t.title }}" loading="lazy"></div>
+        <div class="vc-case-cover"><img src="{{ oss(t.cover, 384, 200) or '/theme-assets/img/ph-case'~(loop.index0 % 3 + 1)~'.svg' }}" alt="{{ t.title }}" loading="lazy">{% if t.is_top %}<span class="top-badge">置顶</span>{% endif %}</div>
         <div class="vc-case-body"><h3>{{ t.title | truncate(24) }}</h3><span>查看详情 <i class="bi bi-arrow-right"></i></span></div>
       </a>
       {% endfor %}
@@ -100,10 +100,10 @@
     <div class="vc-news-wrap">
       {% if news_items %}
       <a href="{{ url_content(news_items[0]) }}" class="vc-news-lead">
-        <div class="vc-news-lead-cover"><img src="{{ oss(news_items[0].cover, 638, 220) or '/theme-assets/img/ph-news1.svg' }}" alt="{{ news_items[0].title }}" loading="lazy"></div>
+        <div class="vc-news-lead-cover"><img src="{{ oss(news_items[0].cover, 638, 220) or '/theme-assets/img/ph-news1.svg' }}" alt="{{ news_items[0].title }}" loading="lazy">{% if news_items[0].is_top %}<span class="top-badge">置顶</span>{% endif %}</div>
         <div class="vc-news-lead-body">
           <time>{{ news_items[0].created_at }}</time>
-          <h3>{{ news_items[0].title }}{% if news_items[0].is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
+          <h3>{{ news_items[0].title }}</h3>
           {% if news_items[0].summary %}<p>{{ news_items[0].summary | truncate(70) }}</p>{% endif %}
           <span>了解详情 <i class="bi bi-arrow-right"></i></span>
         </div>
@@ -113,7 +113,7 @@
         {% for h in news_items[1:5] %}
         <a href="{{ url_content(h) }}" class="vc-news-row">
           <span class="vc-news-date"><b>{{ h.created_at[8:10] }}</b><em>{{ h.created_at[:7] }}</em></span>
-          <div class="vc-news-row-body"><h3>{{ h.title | truncate(30) }}{% if h.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>{% if h.summary %}<p>{{ h.summary | truncate(56) }}</p>{% endif %}</div>
+          <div class="vc-news-row-body"><h3>{{ h.title | truncate(30) }}{% if h.is_top %}<span class="top-badge-inline">置顶</span>{% endif %}</h3>{% if h.summary %}<p>{{ h.summary | truncate(56) }}</p>{% endif %}</div>
           <i class="bi bi-chevron-right"></i>
         </a>
         {% endfor %}

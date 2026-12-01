@@ -4,7 +4,7 @@
 <article class="page-single sec">
   <div class="container">
     <h1>{{ category.name or (page_item.title if page_item else '') or site.name }}</h1>
-    {% if body_html %}<div class="page-body">{{ body_html | safe }}</div>{% endif %}
+    {% if body_html %}<div class="page-body">{{ body_html | rich_imgs(880) | safe }}</div>{% endif %}
     {% if category.slug == 'contact' %}
     <ul class="info-list">
       <li>{{ site.phone or site.mobile }}</li>

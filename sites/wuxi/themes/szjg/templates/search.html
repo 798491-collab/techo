@@ -10,7 +10,7 @@
       {% for it in items %}
       <a href="{{ url_content(it) }}" data-reveal class="jg-news-row jg-page-row">
         <div class="jg-page-row-body">
-          <h3>{{ it.title }}{% if it.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
+          <h3>{{ it.title }}{% if it.is_top %}<span class="top-badge-inline">置顶</span>{% endif %}</h3>
           {% if it.summary %}<p>{{ it.summary | truncate(64) }}</p>{% endif %}
           <time>{{ it.created_at }}</time>
         </div>

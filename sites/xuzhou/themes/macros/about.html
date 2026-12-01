@@ -14,7 +14,7 @@
       </aside>
       <article class="about-main">
         <h1 class="page-title">{{ page_item.title or '关于我们' }}</h1>
-        <div class="about-body">{{ body_html|safe }}</div>
+        <div class="about-body">{{ body_html | rich_imgs(880) | safe }}</div>
         {% block aboutExtra %}{% endblock %}
       </article>
     </div>

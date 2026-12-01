@@ -5,7 +5,7 @@
 <div class="sg-wrap sg-inner-layout">
   {{ sidebar(categories | selectattr('pid','equalto',0) | list, category.id, '关于我们') }}
   <article data-reveal class="sg-inner-body sg-detail">
-    <div class="sg-detail-body sg-about-body">{{ body_html | safe }}</div>
+    <div class="sg-detail-body sg-about-body">{{ body_html | rich_imgs(880) | safe }}</div>
 
   </article>
 </div>

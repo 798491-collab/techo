@@ -7,7 +7,7 @@
 <div class="sv-wrap sv-inner-layout">
   {{ sidebar(categories | selectattr('pid','equalto',0) | list, category.id) }}
   <article data-reveal class="sv-inner-body sv-detail">
-    <div class="sv-detail-body">{{ body_html | safe }}</div>
+    <div class="sv-detail-body">{{ body_html | rich_imgs(920) | safe }}</div>
 
   </article>
 </div>

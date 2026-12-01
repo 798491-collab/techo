@@ -12,12 +12,12 @@
       <span><i class="bi bi-eye"></i> <span data-view-count="{{ item.id }}">0</span> 次浏览</span>
       {% if item.author %}<span><i class="bi bi-person"></i> {{ item.author }}</span>{% endif %}
     </div>
-    <div class="zt-detail-body">{{ body_html | safe }}</div>
+    <div class="zt-detail-body">{{ body_html | rich_imgs(880) | safe }}</div>
     {% if related %}
     <div class="zt-detail-related">
       <h3>相关推荐</h3>
       <div class="zt-rel-grid">
-        {% for r in related %}<a href="{{ url_content(r) }}"><b>{{ r.title | truncate(28) }}</b>{% if r.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}<time>{{ r.created_at }}</time></a>{% endfor %}
+        {% for r in related %}<a href="{{ url_content(r) }}"><b>{{ r.title | truncate(28) }}</b>{% if r.is_top %}<span class="top-badge-inline">置顶</span>{% endif %}<time>{{ r.created_at }}</time></a>{% endfor %}
       </div>
     </div>
     {% endif %}

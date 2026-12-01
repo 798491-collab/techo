@@ -78,10 +78,10 @@
     <div class="sv-news-grid">
       {% if news_items %}
       <a href="{{ url_content(news_items[0]) }}" class="sv-news-lead">
-        <div class="sv-news-lead-cover"><img src="{{ oss(news_items[0].cover, 666, 330) or '/theme-assets/img/ph-news1.svg' }}" alt="{{ news_items[0].title }}" loading="lazy"></div>
+        <div class="sv-news-lead-cover"><img src="{{ oss(news_items[0].cover, 666, 330) or '/theme-assets/img/ph-news1.svg' }}" alt="{{ news_items[0].title }}" loading="lazy">{% if news_items[0].is_top %}<span class="top-badge">置顶</span>{% endif %}</div>
         <div class="sv-news-lead-body">
           <time>{{ news_items[0].created_at }}</time>
-          <h3>{{ news_items[0].title }}{% if news_items[0].is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
+          <h3>{{ news_items[0].title }}</h3>
           {% if news_items[0].summary %}<p>{{ news_items[0].summary | truncate(80) }}</p>{% endif %}
           <span>了解详情 <i class="bi bi-arrow-right"></i></span>
         </div>
@@ -90,7 +90,7 @@
         {% for h in news_items[1:5] %}
         <a href="{{ url_content(h) }}" class="sv-news-item">
           <time>{{ h.created_at }}</time>
-          <div class="sv-news-item-txt"><h3>{{ h.title | truncate(34) }}{% if h.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>{% if h.summary %}<p>{{ h.summary | truncate(64) }}</p>{% endif %}</div>
+          <div class="sv-news-item-txt"><h3>{{ h.title | truncate(34) }}{% if h.is_top %}<span class="top-badge-inline">置顶</span>{% endif %}</h3>{% if h.summary %}<p>{{ h.summary | truncate(64) }}</p>{% endif %}</div>
           <i class="bi bi-chevron-right"></i>
         </a>
         {% endfor %}

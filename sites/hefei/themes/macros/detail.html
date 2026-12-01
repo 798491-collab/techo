@@ -10,7 +10,7 @@
         <div class="detail-meta"><span>{{ item.created_at }}</span><span>来源：{{ item.source or site.short_name }}</span><span>浏览 {{ item.view_count }}</span></div>
         {% if item.cover %}<div class="detail-cover"><img src="{{item.cover}}" alt="{{item.title}}"></div>{% endif %}
         {% if item.summary %}<div class="detail-summary">{{item.summary}}</div>{% endif %}
-        <div class="detail-body">{{ body_html|safe }}</div>
+        <div class="detail-body">{{ body_html | rich_imgs(880) | safe }}</div>
       </article>
       <aside class="detail-side">
         {% block detailAside %}{% endblock %}

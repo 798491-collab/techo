@@ -24,7 +24,7 @@ from app.core.settings import THEMES_MACROS, SiteConfig
 from app.core.database import Category, Content
 from app.content.service import jloads, to_dict
 from app.core.timeutil import local_now
-from app.media.thumb import oss
+from app.media.thumb import oss, with_process
 
 def _pub_visible():
     # 需求（2026-11-24）：未到发布时间的内容前台不显示（publish_at 为空视为已发布）
@@ -51,6 +51,28 @@ def phone_href(value) -> str:
         if m:
             return _re.sub(r"[^\d]", "", m.group(0))
     return ""
+
+
+_RICH_IMG_TAG = _re.compile(r"<img\b[^>]*>", _re.I)
+_RICH_IMG_SRC = _re.compile(r"""(?i)src=(["'])([^"']+)\1""")
+_RICH_WIDTH = 880  # 内页内容区宽度（栅格 1240/1280 − 侧栏 280 − 间距），大图缩到该宽足够清晰
+
+
+def rich_imgs(html: str, width: int = _RICH_WIDTH) -> str:
+    """富文本正文里的 <img> 按内容区宽度补 x-oss-process 缩放参数（2026-12-01）。
+    已带处理参数、非 /uploads/ 图片（外链/占位/矢量）保持原样。"""
+    if not html or "<img" not in html.lower() or width < 1:
+        return html or ""
+    def _repl(m):
+        tag = m.group(0)
+        sm = _RICH_IMG_SRC.search(tag)
+        if not sm or "x-oss-process" in sm.group(2):
+            return tag
+        new = with_process(sm.group(2), f"image/auto-orient,1/resize,m_lfit,w_{int(width)}/quality,q_80/format,webp")
+        if new != sm.group(2):
+            tag = tag[:sm.start(2)] + new + tag[sm.end(2):]
+        return tag
+    return _RICH_IMG_TAG.sub(_repl, html)
 
 
 PAGE_ROUTES = {
@@ -103,6 +125,7 @@ def build_env(cfg: SiteConfig, theme_key: str = "default") -> Environment:
     env.globals["url_content"] = url_content
     env.globals["oss"] = oss
     env.filters["phone_href"] = phone_href
+    env.filters["rich_imgs"] = rich_imgs
     return env
 
 

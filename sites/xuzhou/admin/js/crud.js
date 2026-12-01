@@ -287,6 +287,16 @@ window.Crud = (function(){
 
   function renderTable(data){
     const c=state.config, rows=data.list||[];
+    /* 需求（2026-12-01）：内容模型列表显示独立「置顶」列（is_top 仅内容表有，其他模块自动不显示）。
+       配置里没有该列且数据带 is_top 时，插到标题列后并同步刷新表头。 */
+    if(!c.columns.some(col=>col.key==='is_top') && rows.length && ('is_top' in rows[0])){
+      const ti=c.columns.findIndex(col=>col.key==='title');
+      c.columns.splice(ti>=0?ti+1:0,0,{key:'is_top',label:'置顶'});
+      const trh=document.querySelector('#crud-table-wrap thead tr');
+      if(trh){const ths=trh.querySelectorAll('th');
+        if(ths.length>=2){const first=ths[0],last=ths[ths.length-1];
+          trh.innerHTML=first.outerHTML+c.columns.map(col=>`<th>${esc(col.label)}</th>`).join('')+last.outerHTML;}}
+    }
     state.rows=rows; state.lastData=data;
     // 素材库卡片视图
     if(state.resource==='media' && mediaView()==='card'){
@@ -385,9 +395,7 @@ window.Crud = (function(){
         else if(col.key==='app_secret') v=`<code class="oa-key">${esc(String(v||'').slice(0,10))}••••</code>`;
         else if(col.key==='title'||col.key==='name'||col.key==='filename'){
           const t=String(v??'').replace(/<[^>]+>/g,'');
-          /* 需求（2026-12-01）：内容模型列表标题旁显示「置顶」徽标（is_top 仅内容表有，其他模块自动不显示） */
-          const topBadge=(row.is_top===1||row.is_top===true||row.is_top==='1')?' <span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;vertical-align:middle">置顶</span>':'';
-          v=`<span class="cell-clip" style="max-width:220px" title="${esc(t.slice(0,300))}">${esc(t.slice(0,40))||'—'}</span>${topBadge}`;
+          v=`<span class="cell-clip" style="max-width:220px" title="${esc(t.slice(0,300))}">${esc(t.slice(0,40))||'—'}</span>`;
         }
         else if(col.key==='app_key') v=`<code class="oa-key">${esc(v||'')}</code>`;
         else v=esc(v??'');

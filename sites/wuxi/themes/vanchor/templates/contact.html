@@ -25,7 +25,7 @@
       </div>
       {% endfor %}
     </div>
-    {% if body_html %}<div class="vc-detail-body">{{ body_html | safe }}</div>{% endif %}
+    {% if body_html %}<div class="vc-detail-body">{{ body_html | rich_imgs(880) | safe }}</div>{% endif %}
     <div class="vc-leave" data-reveal>
       <h3><i class="bi bi-chat-dots"></i> 在线留言</h3>
       <p>请留下您的需求与联系方式，我们会第一时间与您取得联系。</p>
