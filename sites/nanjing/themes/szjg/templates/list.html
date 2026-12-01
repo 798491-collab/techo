@@ -16,7 +16,7 @@
       <a href="{{ url_content(it) }}" class="jg-page-card">
         <div class="jg-page-card-cover"><img src="{{ oss(it.cover, 282, 180) or '/theme-assets/img/ph-case'~(loop.index0 % 3 + 1)~'.svg' }}" alt="{{ it.title }}" loading="lazy"></div>
         <div class="jg-page-card-body">
-          <h3>{{ it.title | truncate(26) }}</h3>
+          <h3>{{ it.title | truncate(26) }}{% if it.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
           {% if it.summary %}<p>{{ it.summary | truncate(44) }}</p>{% endif %}
           <div class="jg-item-meta"><time>{{ it.created_at }}</time><span>查看详情 <i class="bi bi-arrow-right"></i></span></div>
         </div>
@@ -31,7 +31,7 @@
       <a href="{{ url_content(it) }}" data-reveal class="jg-news-row jg-page-row">
         <div class="jg-page-cover"><img src="{{ oss(it.cover, 150, 96) or '/theme-assets/img/ph-case'~(loop.index0 % 3 + 1)~'.svg' }}" alt="{{ it.title }}" loading="lazy"></div>
         <div class="jg-page-row-body">
-          <h3>{{ it.title | truncate(30) }}</h3>
+          <h3>{{ it.title | truncate(30) }}{% if it.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
           {% if it.summary %}<p>{{ it.summary | truncate(56) }}</p>{% endif %}
           <time>{{ it.created_at }}</time>
         </div>

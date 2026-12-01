@@ -94,7 +94,7 @@
         <div class="zt-news-cover"><img src="{{ oss(h.cover, 386, 190) or '/theme-assets/img/ph-news'~(loop.index0 % 2 + 1)~'.svg' }}" alt="{{ h.title }}" loading="lazy"></div>
         <div class="zt-news-body">
           <time>{{ h.created_at }}</time>
-          <h3>{{ h.title | truncate(26) }}</h3>
+          <h3>{{ h.title | truncate(26) }}{% if h.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>
           {% if h.summary %}<p>{{ h.summary | truncate(44) }}</p>{% endif %}
         </div>
       </a>

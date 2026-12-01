@@ -385,7 +385,9 @@ window.Crud = (function(){
         else if(col.key==='app_secret') v=`<code class="oa-key">${esc(String(v||'').slice(0,10))}••••</code>`;
         else if(col.key==='title'||col.key==='name'||col.key==='filename'){
           const t=String(v??'').replace(/<[^>]+>/g,'');
-          v=`<span class="cell-clip" style="max-width:220px" title="${esc(t.slice(0,300))}">${esc(t.slice(0,40))||'—'}</span>`;
+          /* 需求（2026-12-01）：内容模型列表标题旁显示「置顶」徽标（is_top 仅内容表有，其他模块自动不显示） */
+          const topBadge=(row.is_top===1||row.is_top===true||row.is_top==='1')?' <span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;vertical-align:middle">置顶</span>':'';
+          v=`<span class="cell-clip" style="max-width:220px" title="${esc(t.slice(0,300))}">${esc(t.slice(0,40))||'—'}</span>${topBadge}`;
         }
         else if(col.key==='app_key') v=`<code class="oa-key">${esc(v||'')}</code>`;
         else v=esc(v??'');

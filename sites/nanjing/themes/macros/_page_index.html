@@ -35,7 +35,7 @@
         {% for item in top_contents[:6] %}
         <a class="featured-card" href="{{ cm.alurl(item) }}">
           {% if item.cover %}<div class="fc-cover"><img src="{{ oss(item.cover, 387, 190) }}" alt="{{item.title}}"></div>{% endif %}
-          <div class="fc-body"><h3>{{item.title}}</h3><p>{{item.summary}}</p><time>{{item.created_at}}</time></div>
+          <div class="fc-body"><h3>{{item.title}}{{ cm.top_badge(item) }}</h3><p>{{item.summary}}</p><time>{{item.created_at}}</time></div>
         </a>
         {% endfor %}
       </div>
@@ -55,7 +55,7 @@
           {% for item in (hot_contents or [])[:6] %}
           <a class="news-item" href="{{ cm.alurl(item) }}">
             <span class="news-date">{{item.created_at}}</span>
-            <span class="news-title">{{item.title}}</span>
+            <span class="news-title">{{item.title}}{{ cm.top_badge(item) }}</span>
             <span class="news-arrow">→</span>
           </a>
           {% endfor %}

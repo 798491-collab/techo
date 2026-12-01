@@ -19,7 +19,7 @@
       <h3><i class="bi bi-link-45deg"></i> 相关推荐</h3>
       <div class="sg-detail-rel-grid">
         {% for r in related %}
-        <a href="{{ url_content(r) }}"><b>{{ r.title | truncate(28) }}</b><time>{{ r.created_at }}</time></a>
+        <a href="{{ url_content(r) }}"><b>{{ r.title | truncate(28) }}</b>{% if r.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}<time>{{ r.created_at }}</time></a>
         {% endfor %}
       </div>
     </div>

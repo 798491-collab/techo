@@ -27,11 +27,14 @@
   {% endif %}
 {% endmacro %}
 
+{# 置顶徽标（2026-12-01）：有置顶字段的内容模型，前台条目显示「置顶」小徽标 #}
+{% macro top_badge(item) %}{% if item.is_top %}<span class="top-badge" style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}{% endmacro %}
+
 {% macro content_item(item, variant='') %}
   <article class="content-item {{variant}}">
     {% if item.cover %}<div class="ci-cover"><a href="{{ url_content(item) }}"><img src="{{ oss(item.cover, 387, 180) }}" alt="{{item.title}}"></a></div>{% endif %}
     <div class="ci-body">
-      <h3 class="ci-title"><a href="{{ url_content(item) }}">{{item.title}}</a></h3>
+      <h3 class="ci-title"><a href="{{ url_content(item) }}">{{item.title}}</a>{{ top_badge(item) }}</h3>
       {% if item.summary %}<p class="ci-summary">{{item.summary}}</p>{% endif %}
       <div class="ci-meta"><span>{{item.created_at}}</span>{% if item.view_count %}<span>浏览 {{item.view_count}}</span>{% endif %}</div>
     </div>

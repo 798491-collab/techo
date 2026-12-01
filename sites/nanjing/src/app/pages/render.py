@@ -124,6 +124,7 @@ def base_context(request: Request, db: Session, cfg: SiteConfig, extra: dict | N
             return {"id": c.id, "title": c.title, "model": c.model, "cover": c.cover,
                     "summary": c.summary,
                     "created_at": ((c.publish_at or c.created_at) or c.created_at).strftime("%Y-%m-%d"),
+                    "is_top": c.is_top,
                     "category_slug": slug_of.get(int(c.category_id or 0), ""),
                     "category_name": name_of.get(int(c.category_id or 0), "")}
 
@@ -327,7 +328,8 @@ def _render_page(request: Request, template: str, slug: str = "", item_id: int =
         if template == "index.html":
             def hero():
                 return [{"id": c.id, "title": c.title, "cover": c.cover, "summary": c.summary,
-                         "created_at": ((c.publish_at or c.created_at) or c.created_at).strftime("%Y-%m-%d")}
+                         "created_at": ((c.publish_at or c.created_at) or c.created_at).strftime("%Y-%m-%d"),
+                         "is_top": c.is_top}
                         for c in db.scalars(select(Content).where(
                             Content.deleted_at.is_(None), Content.status == "publish", _pub_visible(), Content.is_top == 1
                         ).order_by(func.coalesce(Content.publish_at, Content.created_at).desc()).limit(8)).all()]

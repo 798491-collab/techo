@@ -10,7 +10,7 @@
       {% for it in items %}
       <a href="{{ url_content(it) }}" data-reveal class="vc-news-row">
         <span class="vc-news-date"><b>{{ it.created_at[8:10] }}</b><em>{{ it.created_at[:7] }}</em></span>
-        <div data-reveal class="vc-news-row-body"><h3>{{ it.title }}</h3>{% if it.summary %}<p>{{ it.summary | truncate(64) }}</p>{% endif %}</div>
+        <div data-reveal class="vc-news-row-body"><h3>{{ it.title }}{% if it.is_top %}<span style="display:inline-block;font-size:11px;line-height:1;padding:2px 6px;border-radius:3px;background:#f5222d;color:#fff;margin-left:6px;vertical-align:middle">置顶</span>{% endif %}</h3>{% if it.summary %}<p>{{ it.summary | truncate(64) }}</p>{% endif %}</div>
         <i class="bi bi-chevron-right"></i>
       </a>
       {% else %}
